@@ -16,6 +16,7 @@ College students love going on weekend getaways and semester-break trips, but pl
 
 ---
 hariharan final
+harihara fttgtga
 ## ✨ Key Features
 1. **Destination Explorer & Interactive Maps:**
    - Filter curated student-friendly **Tourist Spots**, **Budget Restaurants**, **Hostels/Stays**, and **Local Transport** by category and per-head cost.
