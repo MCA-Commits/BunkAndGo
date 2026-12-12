@@ -7,8 +7,8 @@ export default function QrTripPass({ booking, items, bookingDate }) {
   const qrCode = booking.qr_ticket_code || 'BUNK&GO-PENDING';
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-xl">
-      <div className="flex items-center justify-between bg-indigo-600 px-5 py-4 text-white">
+    <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-xl backdrop-blur-md">
+      <div className="flex items-center justify-between bg-[#4F46E5] px-5 py-4 text-white">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-200">Bunk & Go</p>
           <h2 className="mt-1 text-xl font-black">Squad Trip Pass</h2>

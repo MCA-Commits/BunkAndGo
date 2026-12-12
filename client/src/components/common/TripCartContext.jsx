@@ -4,6 +4,7 @@ const TripCartContext = createContext(null);
 
 const TRIP_STORAGE_KEY = 'bunkandgo_trip_places';
 const CART_STORAGE_KEY = 'bunkandgo_booking_cart';
+const TRANSPORT_STORAGE_KEY = 'bunkandgo_transport_mode';
 
 function readStoredList(key) {
   try {
@@ -29,7 +30,25 @@ function writeStoredList(key, list) {
 export function TripCartProvider({ children }) {
   const [tripPlaces, setTripPlaces] = useState(() => readStoredList(TRIP_STORAGE_KEY));
   const [bookingCart, setBookingCart] = useState(() => readStoredList(CART_STORAGE_KEY));
+  const [transportMode, setTransportModeState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(TRANSPORT_STORAGE_KEY);
+      return saved === 'CAR' ? 'CAR' : 'BUS';
+    } catch {
+      return 'BUS';
+    }
+  });
   const [toasts, setToasts] = useState([]);
+
+  const setTransportMode = useCallback((mode) => {
+    const nextMode = mode === 'CAR' ? 'CAR' : 'BUS';
+    setTransportModeState(nextMode);
+    try {
+      localStorage.setItem(TRANSPORT_STORAGE_KEY, nextMode);
+    } catch {
+      // Ignore storage errors.
+    }
+  }, []);
 
   const pushToast = useCallback((message, tone = 'info') => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -109,6 +128,8 @@ export function TripCartProvider({ children }) {
     () => ({
       tripPlaces,
       bookingCart,
+      transportMode,
+      setTransportMode,
       toasts,
       pushToast,
       dismissToast,
@@ -121,6 +142,8 @@ export function TripCartProvider({ children }) {
     [
       tripPlaces,
       bookingCart,
+      transportMode,
+      setTransportMode,
       toasts,
       pushToast,
       dismissToast,

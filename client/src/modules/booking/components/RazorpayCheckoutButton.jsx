@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ShieldCheck, WalletCards } from 'lucide-react';
 import { createBookingOrder, verifyBookingPayment } from '../api/bookingApi';
 
-export default function RazorpayCheckoutButton({ payload, onConfirmed, disabled }) {
+export default function RazorpayCheckoutButton({ payload, onConfirmed, onBusyChange, disabled }) {
   const [sandbox, setSandbox] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -13,6 +13,7 @@ export default function RazorpayCheckoutButton({ payload, onConfirmed, disabled 
       return;
     }
     setLoading(true);
+    onBusyChange?.(true);
     setError('');
     try {
       const order = await createBookingOrder(payload);
@@ -38,6 +39,7 @@ export default function RazorpayCheckoutButton({ payload, onConfirmed, disabled 
           handler: async (response) => {
             try {
               setLoading(true);
+              onBusyChange?.(true);
               confirmed = await verifyBookingPayment({
                 booking_id: order.booking_id,
                 booking_ids: order.booking_ids,
@@ -50,13 +52,21 @@ export default function RazorpayCheckoutButton({ payload, onConfirmed, disabled 
               setError(verifyError?.response?.data?.message || verifyError.message || 'Payment verification failed.');
             } finally {
               setLoading(false);
+              onBusyChange?.(false);
             }
           },
           theme: { color: '#4F46E5' },
+          modal: {
+            ondismiss: () => {
+              setLoading(false);
+              onBusyChange?.(false);
+            },
+          },
         });
         checkout.on('payment.failed', (response) => {
           setError(response.error?.description || 'Payment failed.');
           setLoading(false);
+          onBusyChange?.(false);
         });
         checkout.open();
         setLoading(false);
@@ -67,11 +77,16 @@ export default function RazorpayCheckoutButton({ payload, onConfirmed, disabled 
       setError(requestError?.response?.data?.message || requestError.message || 'Could not start checkout.');
     } finally {
       setLoading(false);
+      onBusyChange?.(false);
     }
   }
 
   return (
-    <div className="space-y-3">
+    <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white/95 p-4 shadow-xl backdrop-blur-md sm:p-5">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-widest text-[#F97316]">Secure checkout</p>
+        <h2 className="mt-1 text-xl font-bold text-slate-900">Confirm the squad plan</h2>
+      </div>
       <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-indigo-100 bg-indigo-50 p-3">
         <span className="flex items-center gap-2 text-sm font-bold text-indigo-800"><ShieldCheck size={18} /> Demo Sandbox Pay</span>
         <input type="checkbox" checked={sandbox} onChange={(event) => setSandbox(event.target.checked)} className="h-5 w-5 accent-indigo-600" />
@@ -81,6 +96,6 @@ export default function RazorpayCheckoutButton({ payload, onConfirmed, disabled 
         <WalletCards size={20} />
         {loading ? 'Processing...' : sandbox ? 'Confirm Demo Payment' : 'Pay securely with Razorpay'}
       </button>
-    </div>
+    </section>
   );
 }

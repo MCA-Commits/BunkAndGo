@@ -10,10 +10,15 @@
     "test": "node --test src/modules/auth/__tests__/auth.test.js"
   },
   "dependencies": {
+    "@prisma/client": "^7.10.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "express": "^4.21.2",
-    "jsonwebtoken": "^9.0.2"
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.2",
+    "razorpay": "^2.9.8"
+  },
+  "devDependencies": {
+    "prisma": "^8.0.0-rc.43"
   }
 }

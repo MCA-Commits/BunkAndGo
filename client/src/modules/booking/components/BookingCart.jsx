@@ -7,12 +7,18 @@ const categoryIcons = {
   ACTIVITY_PASS: Ticket,
 };
 
-export default function BookingCart({ items, bookingDate, onDateChange, onQuantityChange, onRemove }) {
+export default function BookingCart({
+  items,
+  bookingDate,
+  onDateChange,
+  onQuantityChange,
+  onRemove,
+}) {
   const groupSize = items.reduce((sum, item) => sum + Number(item.quantity), 0);
   const total = items.reduce((sum, item) => sum + Number(item.unit_price) * Number(item.quantity), 0);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-2xl border border-slate-200/80 bg-white/95 p-5 shadow-xl backdrop-blur-md">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-indigo-600">Unified cart</p>
