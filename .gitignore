@@ -1,5 +1,32 @@
+# Dependencies
 node_modules/
-dist/
+**/node_modules/
+
+# Environment and secret files
 .env
-*.local
-server/src/data/db.json
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Build output
+dist/
+build/
+**/dist/
+**/build/
+.vite/
+.eslintcache
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local SQLite / Prisma temporary database files
+*.db
+*.db-journal
