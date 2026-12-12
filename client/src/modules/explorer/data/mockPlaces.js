@@ -1,28 +1,28 @@
 export const CITIES = [
   {
     name: 'Chennai',
-    tagline: 'Beaches, temples & filter coffee',
+    tagline: 'Start by the sea, then spend an afternoon exploring the streets and cafés of Mylapore.',
     latitude: 13.0827,
     longitude: 80.2707,
     zoom: 12,
   },
   {
     name: 'Pondicherry',
-    tagline: 'French Quarter, cafes & coastal rides',
+    tagline: 'Walk the seaside promenade, wander the French Quarter, and take a café break.',
     latitude: 11.9416,
     longitude: 79.8083,
     zoom: 13,
   },
   {
     name: 'Ooty',
-    tagline: 'Misty hills, tea estates & toy train',
+    tagline: 'Pair a morning on Ooty Lake with cool hilltop views and a ride toward Coonoor.',
     latitude: 11.4102,
     longitude: 76.695,
     zoom: 13,
   },
   {
     name: 'Kodaikanal',
-    tagline: 'Pine forests, lakes & misty viewpoints',
+    tagline: 'Cycle around Kodai Lake and leave time for pine groves and valley viewpoints.',
     latitude: 10.2381,
     longitude: 77.4892,
     zoom: 13,
@@ -51,7 +51,7 @@ export const MOCK_PLACES = [
     costPerPerson: 0,
     rating: 4.5,
     imageUrl: 'https://images.unsplash.com/photo-1582510003544-4d00b7f74220?auto=format&fit=crop&w=600&q=80',
-    description: 'Iconic sunrise shoreline perfect for evening walks, sundal stalls, and group hangout photos.',
+    description: 'Walk the promenade at sunrise, or bring the group back in the evening for sundal by the shore.',
   },
   {
     id: 'chn-2',
@@ -137,7 +137,7 @@ export const MOCK_PLACES = [
     costPerPerson: 0,
     rating: 4.7,
     imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
-    description: 'Vehicle-free coastal stretch lined with sea waves, war memorial, and breezy evening benches.',
+    description: 'Follow the seafront past the war memorial and pause on a bench overlooking the Bay of Bengal.',
   },
   {
     id: 'pdy-2',
@@ -223,7 +223,7 @@ export const MOCK_PLACES = [
     costPerPerson: 220,
     rating: 4.4,
     imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80',
-    description: 'Eucalyptus-lined artificial lake offering group pedal boats and lakeside cycling tracks.',
+    description: 'Gather the group for a pedal-boat ride or rent cycles for an easy loop near the lake.',
   },
   {
     id: 'oty-2',
@@ -309,7 +309,7 @@ export const MOCK_PLACES = [
     costPerPerson: 30,
     rating: 4.7,
     imageUrl: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=600&q=80',
-    description: 'Cliffside paved walkway floating above valley clouds with dramatic sunrise vistas.',
+    description: 'Take the paved cliffside path early for a quieter walk and a chance of clear valley views.',
   },
   {
     id: 'kdk-2',

@@ -14,6 +14,9 @@ export default function PlaceList({
   onSelectPlace,
   onAddToTrip,
   onBook,
+  onToggleSaved,
+  savedPlaces = [],
+  emptyMessage,
 }) {
   const cardRefs = useRef(new Map());
 
@@ -52,12 +55,12 @@ export default function PlaceList({
     return (
       <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
         <p className="text-sm font-semibold text-slate-800">
-          No places found, try changing filters
+          {emptyMessage ? 'Your shortlist is empty' : 'No places match your filters'}
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Adjust the category tab or widen your ₹ budget range.
+          {emptyMessage || 'Choose another category or widen your budget range.'}
         </p>
-        {onResetFilters && (
+        {onResetFilters && !emptyMessage && (
           <button
             type="button"
             onClick={onResetFilters}
@@ -90,6 +93,8 @@ export default function PlaceList({
           onSelect={(id) => onSelectPlace?.(id)}
           onAddToTrip={onAddToTrip}
           onBook={onBook}
+          onToggleSaved={onToggleSaved}
+          isSaved={savedPlaces.some((saved) => saved.id === place.id)}
         />
       ))}
     </div>
