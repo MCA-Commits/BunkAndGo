@@ -15,7 +15,8 @@ College students love going on weekend getaways and semester-break trips, but pl
 **Bunk & Go** solves all of this in **one unified full-stack platform**—allowing students to pick a destination (such as Chennai, Pondicherry, Ooty, or Kodaikanal), generate a budget-optimized day-by-day itinerary, collaborate and split bills inside a shared Group Trip Room, and book everything in a single checkout with an instant scannable QR Trip Pass.
 
 ---
-
+hariharan final
+harihara fttgtga
 ## ✨ Key Features
 1. **Destination Explorer & Interactive Maps:**
    - Filter curated student-friendly **Tourist Spots**, **Budget Restaurants**, **Hostels/Stays**, and **Local Transport** by category and per-head cost.
@@ -54,6 +55,7 @@ College students love going on weekend getaways and semester-break trips, but pl
 | **Member 5** | Auth, Admin & DevOps | `server/src/modules/auth/`<br>`client/src/modules/admin/`<br>`client/src/components/common/` | JWT login/signup, shared layout, Admin place manager, Git PRs & deployment |
 
 ---
+HARIHARAN A C
 
 ## 🚀 Getting Started (Local Setup)
 
