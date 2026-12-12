@@ -11,6 +11,8 @@ const PlaceCard = forwardRef(function PlaceCard(
     onSelect,
     onAddToTrip,
     onBook,
+    onToggleSaved,
+    isSaved,
   },
   ref
 ) {
@@ -25,16 +27,16 @@ const PlaceCard = forwardRef(function PlaceCard(
       onMouseEnter={() => onHoverStart?.(place.id)}
       onMouseLeave={() => onHoverEnd?.()}
       onClick={() => onSelect?.(place.id)}
-      aria-selected={isSelected}
-      className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all sm:flex-row ${
+
+      className={`group flex flex-col overflow-hidden rounded-3xl border bg-white transition-all sm:flex-row ${
         isSelected
-          ? 'border-indigo-600 ring-2 ring-indigo-500/30 shadow-md'
+          ? 'border-emerald-700 ring-2 ring-emerald-500/30 shadow-md'
           : isHighlighted
-          ? 'border-indigo-300 shadow-md'
+          ? 'border-emerald-300 shadow-md'
           : 'border-slate-200 shadow-sm hover:border-slate-300 hover:shadow-md'
       }`}
     >
-      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-slate-100 sm:h-auto sm:w-40">
+      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-slate-100 sm:h-auto sm:w-44">
         {!imgFailed && place.imageUrl ? (
           <img
             src={place.imageUrl}
@@ -59,7 +61,7 @@ const PlaceCard = forwardRef(function PlaceCard(
       <div className="flex flex-1 flex-col justify-between p-4">
         <div>
           <div className="flex items-start justify-between gap-2">
-            <h3 className="text-base font-semibold leading-snug text-slate-900">
+            <h3 className="text-lg font-bold leading-snug text-emerald-950">
               {place.name}
             </h3>
             <span
@@ -71,7 +73,7 @@ const PlaceCard = forwardRef(function PlaceCard(
             </span>
           </div>
 
-          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
             {place.description}
           </p>
         </div>
@@ -84,8 +86,27 @@ const PlaceCard = forwardRef(function PlaceCard(
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
+              onClick={(event) => { event.stopPropagation(); onSelect?.(place.id); }}
+              aria-pressed={isSelected}
+              className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Locate
+            </button>
+            {onToggleSaved && (
+              <button
+                type="button"
+                aria-pressed={isSaved}
+                aria-label={`${isSaved ? 'Remove' : 'Save'} ${place.name}${isSaved ? ' from saved places' : ''}`}
+                onClick={(event) => { event.stopPropagation(); onToggleSaved(place); }}
+                className="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+              >
+                {isSaved ? '♥ Saved' : '♡ Save'}
+              </button>
+            )}
+            {onAddToTrip && <button
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
@@ -94,8 +115,8 @@ const PlaceCard = forwardRef(function PlaceCard(
               className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition-colors hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               Add to Trip
-            </button>
-            <button
+            </button>}
+            {onBook && <button
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
@@ -104,7 +125,7 @@ const PlaceCard = forwardRef(function PlaceCard(
               className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
             >
               Book Now
-            </button>
+            </button>}
           </div>
         </div>
       </div>
