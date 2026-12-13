@@ -52,6 +52,11 @@ export default function ExplorerPage({ onAddToTrip, onBook }) {
     setSelectedPlaceId(null);
   }
 
+  function handleLocate(placeId) {
+    setSelectedPlaceId(placeId);
+    setMobileView('map');
+  }
+
   const activeCity = CITIES.find((destination) => destination.name === city);
   const heroImage = MOCK_PLACES.find((place) => place.city === city)?.imageUrl;
   const visiblePlaces = showSaved ? savedPlaces.filter((place) => place.city === city) : places;
@@ -70,8 +75,7 @@ export default function ExplorerPage({ onAddToTrip, onBook }) {
   return (
     <section className="min-h-screen bg-[#f4f7f3] text-slate-900">
       <div className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 py-5">
-          <span className="text-xl font-black tracking-tight text-emerald-950">Bunk &amp; Go</span>
+        <div className="flex justify-end py-4">
           <button
             type="button"
             aria-pressed={showSaved}
@@ -119,36 +123,36 @@ export default function ExplorerPage({ onAddToTrip, onBook }) {
               </div>
             </>
           )}
-        <div
-          className="flex rounded-xl bg-slate-100 p-1 md:hidden"
-          role="group"
-          aria-label="Toggle between list and map view"
-        >
-          <button
-            type="button"
-            aria-pressed={mobileView === 'list'}
-            onClick={() => setMobileView('list')}
-            className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
-              mobileView === 'list'
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600'
-            }`}
+          <div
+            className="flex rounded-xl bg-slate-100 p-1 md:hidden"
+            role="group"
+            aria-label="Toggle between list and map view"
           >
-            List ({orderedPlaces.length})
-          </button>
-          <button
-            type="button"
-            aria-pressed={mobileView === 'map'}
-            onClick={() => setMobileView('map')}
-            className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
-              mobileView === 'map'
-                ? 'bg-white text-indigo-700 shadow-sm'
-                : 'text-slate-600'
-            }`}
-          >
-            Map
-          </button>
-        </div>
+            <button
+              type="button"
+              aria-pressed={mobileView === 'list'}
+              onClick={() => setMobileView('list')}
+              className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+                mobileView === 'list'
+                  ? 'bg-white text-indigo-700 shadow-sm'
+                  : 'text-slate-600'
+              }`}
+            >
+              List ({orderedPlaces.length})
+            </button>
+            <button
+              type="button"
+              aria-pressed={mobileView === 'map'}
+              onClick={() => setMobileView('map')}
+              className={`flex-1 rounded-lg py-1.5 text-xs font-semibold transition-colors ${
+                mobileView === 'map'
+                  ? 'bg-white text-indigo-700 shadow-sm'
+                  : 'text-slate-600'
+              }`}
+            >
+              Map
+            </button>
+          </div>
         </div>
 
         <div className="mt-7 flex flex-wrap items-end justify-between gap-3">
@@ -170,46 +174,46 @@ export default function ExplorerPage({ onAddToTrip, onBook }) {
           </label>
         </div>
 
-      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-12 md:items-start">
-        <div
-          className={`${
-            mobileView === 'list' ? 'block' : 'hidden'
-          } md:col-span-6 md:block lg:col-span-7`}
-        >
-          <PlaceList
-            places={orderedPlaces}
-            loading={isLoading}
-            error={showSaved ? null : error}
-            onRetry={refetch}
-            onResetFilters={handleResetFilters}
-            hoveredPlaceId={hoveredPlaceId}
-            selectedPlaceId={selectedPlaceId}
-            onHoverPlace={setHoveredPlaceId}
-            onSelectPlace={setSelectedPlaceId}
-            onAddToTrip={onAddToTrip}
-            onBook={onBook}
-            onToggleSaved={toggleSaved}
-            savedPlaces={savedPlaces}
-            emptyMessage={showSaved ? 'Save places from the Explorer to find them here.' : undefined}
-          />
-        </div>
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-12 md:items-start">
+          <div
+            className={`${
+              mobileView === 'list' ? 'block' : 'hidden'
+            } md:col-span-6 md:block lg:col-span-7`}
+          >
+            <PlaceList
+              places={orderedPlaces}
+              loading={isLoading}
+              error={showSaved ? null : error}
+              onRetry={refetch}
+              onResetFilters={handleResetFilters}
+              hoveredPlaceId={hoveredPlaceId}
+              selectedPlaceId={selectedPlaceId}
+              onHoverPlace={setHoveredPlaceId}
+              onSelectPlace={handleLocate}
+              onAddToTrip={onAddToTrip}
+              onBook={onBook}
+              onToggleSaved={toggleSaved}
+              savedPlaces={savedPlaces}
+              emptyMessage={showSaved ? 'Save places from the Explorer to find them here.' : undefined}
+            />
+          </div>
 
-        <div
-          className={`${
-            mobileView === 'map' ? 'block' : 'hidden'
-          } md:sticky md:top-4 md:col-span-6 md:block md:h-[calc(100vh-220px)] md:min-h-[480px] lg:col-span-5`}
-        >
-          <MapView
-            selectedCity={city}
-            places={orderedPlaces}
-            loading={isLoading}
-            isVisible={mobileView === 'map'}
-            hoveredPlaceId={hoveredPlaceId}
-            selectedPlaceId={selectedPlaceId}
-            onSelectPlace={setSelectedPlaceId}
-          />
+          <div
+            className={`${
+              mobileView === 'map' ? 'block' : 'hidden'
+            } md:sticky md:top-4 md:col-span-6 md:block md:h-[calc(100vh-220px)] md:min-h-[480px] lg:col-span-5`}
+          >
+            <MapView
+              selectedCity={city}
+              places={orderedPlaces}
+              loading={isLoading}
+              isVisible={mobileView === 'map'}
+              hoveredPlaceId={hoveredPlaceId}
+              selectedPlaceId={selectedPlaceId}
+              onSelectPlace={setSelectedPlaceId}
+            />
+          </div>
         </div>
-      </div>
       </div>
     </section>
   );
