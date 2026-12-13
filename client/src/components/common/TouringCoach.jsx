@@ -75,11 +75,26 @@ export default function TouringCoach() {
           {[76, 142, 208, 274, 340, 406].map((x, i) => (
             <g key={x} transform={`translate(${x} 111)`}>
               <rect x="-24" y="-5" width="22" height="28" rx="7" fill="#111632" />
-              <g className="booking-passenger" style={{ animationDelay: `-${i * .14}s` }}>
-                <path d="M-17 22 Q-15 3 1 5 Q16 5 18 22Z" fill={['#fb923c','#818cf8','#14b8a6'][i % 3]} />
+              <g className="coach-dancer">
+                {[-1, 1].map(side => (
+                  <g key={side} transform={`scale(${side} 1) translate(10 10)`}>
+                    <g className="coach-arm">
+                      <path d="M0 0 L10 -12" stroke={['#fb923c','#818cf8','#14b8a6'][i % 3]} strokeWidth="9" strokeLinecap="round" />
+                      <g transform="translate(10 -12)">
+                        <g className="coach-clap" stroke={i % 2 ? '#c78057' : '#f7b889'} strokeLinecap="round">
+                          <path d="M0 0 L-2 -22" strokeWidth="6" />
+                          <path d="M-2 -21 L-2 -26" strokeWidth="8" />
+                          <path d="M-3 -21 L-7 -25" strokeWidth="3" />
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                ))}
+                <path d="M-16 32 V16 Q-15 3 1 5 Q16 5 16 16 V32Z" fill={['#fb923c','#818cf8','#14b8a6'][i % 3]} />
                 <circle r="10" cy="-3" fill={i % 2 ? '#c78057' : '#f7b889'} />
                 <path d="M-10 1 Q-15 -13 -3 -15 Q10 -17 12 -8 L0 -8 -4 -2 -5 3Z" fill="#15162d" />
-                <circle cx="6" cy="-4" r="1.3" fill="#111827" />
+                <path d="M-2 -4 q2 -3 4 0 M5 -4 q2 -3 4 0" stroke="#251832" strokeWidth="1.5" fill="none" />
+                <path d="M-2 0 H7 Q3 7 -2 0" fill="white" />
               </g>
             </g>
           ))}
