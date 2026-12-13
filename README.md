@@ -4,6 +4,7 @@
 > **Academic Project Title:** *Bunk & Go: A Budget-Aware Group Trip Planning and Unified Booking Platform for College Students*
 
 ---
+:)
 
 ## 💡 Project Overview & Problem Statement
 College students love going on weekend getaways and semester-break trips, but planning them across multiple apps creates constant friction:
