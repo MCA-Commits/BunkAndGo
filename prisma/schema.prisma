@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Destination {
+  id               String   @id @default(uuid()) @db.Uuid
+  name             String   @unique
+  state            String   @default("Tamil Nadu")
+  tagline          String?
+  heroImage        String?
+  bestSeason       String?
+  idealDays        Int      @default(2)
+  minBudgetPerHead Int      @default(0)
+  places           Place[]
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Place {
+  id                String      @id @default(uuid()) @db.Uuid
+  destinationId     String      @db.Uuid
+  destination       Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  name              String
+  category          String
+  description       String?
+  costPerPerson     Int         @default(0)
+  studentDiscountPct Int        @default(0)
+  rating            Float       @default(0)
+  timeSlot          String?
+  durationHours     Float       @default(0)
+  isCheapAndBest    Boolean     @default(false)
+  tags              String[]    @default([])
+  imageUrl          String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@unique([destinationId, name])
+}
+
+model BudgetTemplate {
+  id                    String   @id @default(uuid()) @db.Uuid
+  name                  String   @unique @default("Student budget")
+  stayPct               Int      @default(35)
+  foodPct               Int      @default(25)
+  localTransportPct     Int      @default(20)
+  sightseeingActivitiesPct Int   @default(20)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}

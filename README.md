@@ -17,11 +17,6 @@ College students love going on weekend getaways and semester-break trips, but pl
 ---
 <<<<<<< HEAD
 
-LOGESH
-LOGI 
-=======
-hariharan final
-harihara fttgtga
 >>>>>>> a8b826add468b62a79184ed001a8bba0f9ac2eb7
 ## ✨ Key Features
 1. **Destination Explorer & Interactive Maps:**
