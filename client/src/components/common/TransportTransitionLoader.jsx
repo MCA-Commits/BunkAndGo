@@ -1,3 +1,4 @@
+import TouringCoach from './TouringCoach';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -61,13 +62,20 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
       }`}
     >
       <style>{`
+        .coach-frame { position:relative; z-index:3; }
+        .coach-body { animation:coach-suspension .48s ease-in-out infinite; }
+        @keyframes coach-suspension { 50% { transform:translateY(2px); } }
+        @media (max-height:560px) { .booking-gate { display:none; } }
+        @media (prefers-reduced-motion:reduce) {
+          .booking-route-enter *, .booking-route-exit * { animation:none !important; }
+        }
         .booking-route-enter { animation: booking-route-enter 220ms cubic-bezier(.22,1,.36,1) both; }
         .booking-route-exit { animation: booking-route-exit 220ms cubic-bezier(.22,1,.36,1) both; }
         @keyframes booking-route-enter { from { opacity:0; } to { opacity:1; } }
         @keyframes booking-route-exit { from { opacity:1; } to { opacity:0; } }
         @keyframes booking-hills-far { to { transform:translateX(-28%); } }
         @keyframes booking-hills-near { to { transform:translateX(-18%); } }
-        @keyframes booking-road { to { transform:translateX(-55%); } }
+        @keyframes booking-road { to { transform:translateX(-50%); } }
         @keyframes booking-wheel { to { transform:rotate(360deg); } }
         @keyframes booking-bounce { 0%,100% { transform:translateY(0) rotateX(4deg) rotateZ(-1deg); } 50% { transform:translateY(-5px) rotateX(4deg) rotateZ(1deg); } }
         @keyframes booking-puff { 0% { opacity:.55; transform:translate(0,0) scale(.55); } 100% { opacity:0; transform:translate(-38px,-18px) scale(1.5); } }
@@ -90,7 +98,7 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
       `}</style>
 
       {scene === 'explore' && (
-        <div className="absolute inset-x-0 top-[14%] z-[2] flex justify-around px-[8%]" aria-hidden="true">
+        <div className="absolute inset-x-0 top-[10%] flex justify-around px-[8%]" aria-hidden="true">
           {['OOTY', 'PONDY', 'KODAIKANAL'].map((place, index) => (
             <div key={place} className="rounded-xl border border-white/50 bg-slate-950/70 px-3 py-2 text-[10px] font-black text-white shadow-xl backdrop-blur-md" style={{ transform: `rotate(${index === 1 ? 2 : -2}deg) translateY(${index * 5}px)` }}>
               <span className="mr-1 text-orange-300">●</span>{place}
@@ -110,9 +118,9 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
         </svg>
       )}
       {scene === 'booking' && (
-        <div className="absolute inset-x-0 top-[16%] z-[2] flex justify-center" aria-hidden="true">
-          <div className="relative h-24 w-[70%] max-w-xl rounded-t-[999px] border-x-[12px] border-t-[12px] border-indigo-300/70 bg-slate-950/25 shadow-[0_-10px_40px_rgba(79,70,229,.3)]">
-            <div className="absolute left-1/2 top-6 -translate-x-1/2 rounded-full border border-orange-300/70 bg-orange-400/20 px-4 py-1 text-[10px] font-black tracking-widest text-white">BOARDING GATE</div>
+        <div className="booking-gate absolute inset-x-0 top-[12%] flex justify-center" aria-hidden="true">
+          <div className="relative h-24 w-[70%] max-w-xl rounded-t-[999px] border-x-[12px] border-t-[12px] border-indigo-300/70 bg-slate-950/60 shadow-[0_-10px_40px_rgba(79,70,229,.3)]">
+            <div className="absolute left-1/2 top-6 -translate-x-1/2 whitespace-nowrap rounded-full border border-orange-300/70 bg-orange-400/20 px-4 py-1 text-[10px] font-black tracking-widest text-white">BOARDING GATE</div>
           </div>
         </div>
       )}
@@ -150,13 +158,7 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
 
       <div className="absolute inset-x-0 bottom-0 h-[38%] overflow-hidden bg-slate-800 perspective-[900px]" aria-hidden="true">
         <div className="absolute inset-x-0 top-0 h-4 bg-white/20" />
-        <svg viewBox="0 0 1400 240" className="booking-road-lines absolute bottom-0 h-full w-[155%] max-w-none" preserveAspectRatio="none">
-          <path d="M0 238 L520 44 H880 L1400 238Z" fill="#475569" />
-          <path d="M520 44 L880 44 L1400 238 H0Z" fill="#334155" opacity=".38" />
-          {[40, 240, 440, 640, 840, 1040, 1240].map((x) => (
-            <rect key={x} x={x} y="188" width="135" height="8" rx="4" fill="#F8FAFC" transform="rotate(-13 0 188)" />
-          ))}
-        </svg>
+        <div className="booking-road-lines absolute top-[62%] h-1.5 w-[200%] bg-[repeating-linear-gradient(90deg,#e2e8f0_0_5%,transparent_5%_10%)]" />
       </div>
 
       {[12, 30, 48, 66, 84].map((top, index) => (
@@ -167,18 +169,13 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
         />
       ))}
 
-      <div className="absolute left-1/2 top-[48%] w-[min(86vw,620px)] -translate-x-1/2 -translate-y-1/2">
+      <div className={mode === 'BUS' ? "absolute left-1/2 bottom-[30%] w-[min(98vw,760px,100vh)] -translate-x-1/2" : "absolute left-1/2 top-[48%] w-[min(86vw,620px)] -translate-x-1/2 -translate-y-1/2"}>
         <div
-          className="booking-vehicle mx-auto"
-          style={{ perspective: '900px', transform: 'rotateX(4deg) rotateZ(-1deg)', filter: 'drop-shadow(0 24px 18px rgba(30,41,59,.28))' }}
+          className={mode === 'BUS' ? "coach-frame" : "booking-vehicle mx-auto"}
+          style={mode === 'BUS' ? undefined : { perspective: '900px', transform: 'rotateX(4deg) rotateZ(-1deg)', filter: 'drop-shadow(0 24px 18px rgba(30,41,59,.28))' }}
         >
           <svg viewBox="0 0 600 260" role="img" aria-label={mode === 'BUS' ? '3D college tourist bus' : '3D squad SUV'} className="h-auto w-full">
             <defs>
-              <linearGradient id="transitionBus" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#818CF8" />
-                <stop offset="55%" stopColor="#4F46E5" />
-                <stop offset="100%" stopColor="#312E81" />
-              </linearGradient>
               <linearGradient id="transitionCar" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#FDBA74" />
                 <stop offset="55%" stopColor="#F97316" />
@@ -190,42 +187,7 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
               </linearGradient>
             </defs>
             {mode === 'BUS' ? (
-              <g>
-                <rect x="62" y="76" width="470" height="128" rx="30" fill="url(#transitionBus)" />
-                <path d="M62 76 Q72 52 102 48 H472 Q516 52 532 76Z" fill="#6366F1" />
-                <rect x="82" y="86" width="430" height="64" rx="13" fill="url(#transitionGlass)" />
-                {[130, 224, 318, 412].map((x, index) => (
-                  <g key={x} className="booking-passenger" style={{ animationDelay: `${index * 0.12}s` }} transform={`translate(${x} 102)`}>
-                    <circle cx="0" cy="0" r="9" fill="#FDBA74" />
-                    <path d="M-8 18 Q0 8 8 18 V31 H-8Z" fill={index % 2 ? '#F97316' : '#818CF8'} />
-                    {index < 3 && (
-                      <g className="booking-wave" transform="translate(8 14)">
-                        <path d="M0 0 L12 -10" fill="none" stroke="#FDBA74" strokeWidth="5" strokeLinecap="round" />
-                      </g>
-                    )}
-                  </g>
-                ))}
-                {[96, 190, 284, 378, 472].map((x) => (
-                  <rect key={x} x={x} y="92" width="8" height="52" rx="4" fill="#312E81" opacity=".8" />
-                ))}
-                <rect x="82" y="158" width="430" height="28" rx="8" fill="#3730A3" />
-                <rect x="86" y="164" width="422" height="9" rx="4" fill="#F97316" />
-                <text x="300" y="190" textAnchor="middle" fill="#FFF" fontSize="19" fontWeight="900" letterSpacing="2">BUNK &amp; GO EXPRESS</text>
-                <rect x="108" y="42" width="360" height="10" rx="5" fill="#1E1B4B" />
-                {[150, 220, 290, 360, 430].map((x) => (
-                  <rect key={x} x={x} y="28" width="28" height="18" rx="5" fill="#94A3B8" />
-                ))}
-                <circle cx="145" cy="205" r="42" fill="#0F172A" />
-                <circle cx="455" cy="205" r="42" fill="#0F172A" />
-                <circle className="booking-wheel" cx="145" cy="205" r="25" fill="#CBD5E1" />
-                <circle cx="145" cy="205" r="9" fill="#4F46E5" />
-                <circle className="booking-wheel" cx="455" cy="205" r="25" fill="#CBD5E1" />
-                <circle cx="455" cy="205" r="9" fill="#4F46E5" />
-                <rect x="510" y="112" width="18" height="24" rx="8" fill="#FEF08A" />
-                <rect x="510" y="142" width="18" height="24" rx="8" fill="#FEF08A" />
-                <path d="M57 82 Q82 72 82 104 V176 H62Z" fill="#312E81" opacity=".8" />
-                <rect x="60" y="118" width="12" height="46" rx="6" fill="#F97316" />
-              </g>
+              <TouringCoach />
             ) : (
               <g>
                 <path d="M70 168 L112 104 Q128 82 158 76 L354 76 Q390 78 420 112 L492 158 Q520 172 520 196 V208 H66V188Q66 176 70 168Z" fill="url(#transitionCar)" />
@@ -274,13 +236,13 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
           <span
             key={symbol}
             className="booking-note absolute text-lg font-black text-white drop-shadow"
-            style={{ left: `${58 + index * 7}%`, top: '18%', animationDelay: `${index * 0.32}s` }}
+            style={{ left: `${58 + index * 7}%`, top: mode === 'BUS' ? '-6%' : '18%', animationDelay: `${index * 0.32}s` }}
           >
             {symbol}
           </span>
         ))}
 
-        <div className="mx-auto mt-2 w-full max-w-md rounded-2xl border border-white/70 bg-white/90 p-2 shadow-xl">
+        <div className={`${mode === 'BUS' ? 'absolute z-[4] top-full left-1/2 -translate-x-1/2' : 'mx-auto'} mt-2 w-[94%] max-w-md rounded-2xl border border-white/70 bg-white/90 p-2 shadow-xl`}>
           <div className="relative h-2 overflow-hidden rounded-full bg-slate-200">
             <div className="booking-progress-pill h-full rounded-full bg-gradient-to-r from-[#4F46E5] to-[#F97316]" />
           </div>
