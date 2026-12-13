@@ -152,7 +152,10 @@ export function AuthCard({
                 required
                 minLength={2}
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setError('');
+                  setName(e.target.value);
+                }}
                 placeholder="Priya Sharma"
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
@@ -168,7 +171,10 @@ export function AuthCard({
                 required
                 minLength={2}
                 value={collegeName}
-                onChange={(e) => setCollegeName(e.target.value)}
+                onChange={(e) => {
+                  setError('');
+                  setCollegeName(e.target.value);
+                }}
                 placeholder="Anna University, Chennai"
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
               />
@@ -186,7 +192,10 @@ export function AuthCard({
             required
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setError('');
+              setEmail(e.target.value);
+            }}
             placeholder="you@college.edu"
             className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
           />
@@ -204,7 +213,10 @@ export function AuthCard({
               minLength={6}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setError('');
+                setPassword(e.target.value);
+              }}
               placeholder="Minimum 6 characters"
               className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 pr-14 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
             />
