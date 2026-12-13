@@ -4,8 +4,7 @@
 > **Academic Project Title:** *Bunk & Go: A Budget-Aware Group Trip Planning and Unified Booking Platform for College Students*
 
 ---
-:)
-
+Hi this is logesh.
 ## 💡 Project Overview & Problem Statement
 College students love going on weekend getaways and semester-break trips, but planning them across multiple apps creates constant friction:
 - **Scattered Planning:** Searching for tourist spots, budget eateries, hostels, and local transport separately takes hours.
