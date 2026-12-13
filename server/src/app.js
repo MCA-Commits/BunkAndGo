@@ -1,3 +1,6 @@
+import trips from './modules/trips/trips.routes.js';
+import bookings from './modules/bookings/booking.routes.js';
+import { optionalAuth } from './modules/auth/auth.middleware.js';
 import cors from 'cors';
 import express from 'express';
 import { authRouter } from './modules/auth/index.js';
@@ -18,6 +21,8 @@ export function createApp() {
     res.status(200).json({ status: 'ok', service: 'bunkandgo-api' });
   });
 
+  app.use('/api/trips', optionalAuth, trips);
+  app.use('/api/bookings', bookings);
   app.use('/api/auth', authRouter);
   app.use('/api/destinations', destinationsRouter);
   app.use('/api/admin/places', adminPlacesRouter);

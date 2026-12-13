@@ -1,15 +1,14 @@
-import { PrismaClient } from '@prisma/client';
+import { getDestinations, getPublicPlaces } from '../destinations/destination.controller.js';
+import { localTrips } from './localTrips.js';
 import {
   calculateBudgetSplit,
   calculateSettlements,
   generateInviteCode,
 } from './trips.utils.js';
 
-const globalForPrisma = globalThis;
-const prisma = globalForPrisma.__campusTrailPrisma || new PrismaClient();
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.__campusTrailPrisma = prisma;
-}
+const prisma = process.env.DATABASE_URL
+  ? new (await import('@prisma/client')).PrismaClient()
+  : localTrips;
 
 const TIME_SLOTS = ['Morning', 'Afternoon', 'Evening', 'Night'];
 
@@ -52,9 +51,10 @@ export async function createSmartTrip({
   const budget = Math.max(500, Number(totalBudget) || 3000);
   const split = calculateBudgetSplit(budget);
 
-  const destination = await prisma.destination.findUnique({
-    where: { id: Number(destinationId) || destinationId },
-  });
+  const city = getDestinations().find(d => d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === destinationId);
+  const destination = prisma === localTrips
+    ? city && { id: destinationId, name: city.name, state: city.state }
+    : await prisma.destination.findUnique({ where: { id: Number(destinationId) || destinationId } });
 
   if (!destination) {
     const err = new Error('Destination not found');
@@ -62,9 +62,9 @@ export async function createSmartTrip({
     throw err;
   }
 
-  const allPlaces = await prisma.place.findMany({
-    where: { destinationId: destination.id },
-  });
+  const allPlaces = prisma === localTrips
+    ? getPublicPlaces(city).map(place => ({ ...place, estimatedCost: place.costPerPerson }))
+    : await prisma.place.findMany({ where: { destinationId: destination.id } });
 
   const perDayStay = split.stay / numDays;
   const perDayFood = split.food / numDays;
@@ -181,7 +181,8 @@ export async function createSmartTrip({
 
   const trip = await prisma.trip.create({
     data: {
-      title: title?.trim() || `${destination.name} CampusTrail (${numDays}D)`,
+      ...(prisma === localTrips && { destination }),
+      title: title?.trim() || `${destination.name} Bunk & Go (${numDays}D)`,
       destinationId: destination.id,
       userId,
       totalBudget: budget,

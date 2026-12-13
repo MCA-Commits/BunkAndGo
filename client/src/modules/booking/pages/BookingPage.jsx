@@ -1,3 +1,4 @@
+import { useAuth } from '../../../components/common/AuthContext';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { History, Plus, Sparkles } from 'lucide-react';
 import { MOCK_BOOKING_DEALS } from '../data/mockBookingDeals';
@@ -8,6 +9,13 @@ import QrTripPass from '../components/QrTripPass';
 import { useTripCart } from '../../../components/common/TripCartContext';
 
 export default function BookingPage({ initialItems = [] }) {
+  const { user } = useAuth();
+  const [guest] = useState(() => {
+    const id = localStorage.getItem('bookingGuest') || crypto.randomUUID();
+    localStorage.setItem('bookingGuest', id);
+    return id;
+  });
+  const userId = user?.id || guest;
   const { updateCartQuantity } = useTripCart();
   const [items, setItems] = useState([]);
   const [bookingDate, setBookingDate] = useState('');
@@ -24,7 +32,7 @@ export default function BookingPage({ initialItems = [] }) {
       booking_type:
         item.category === 'STAY'
           ? 'STAY'
-          : item.category === 'RENTAL'
+          : ['RENTAL', 'TRANSPORT'].includes(item.category)
           ? 'BIKE_RENTAL'
           : item.category === 'RESTAURANT'
           ? 'RESTAURANT_TABLE'
@@ -44,10 +52,10 @@ export default function BookingPage({ initialItems = [] }) {
   useEffect(() => {
     if (activeTab !== 'past') return;
     setLoadingPast(true);
-    getUserBookings('1')
+    getUserBookings(userId)
       .then(setPastBookings)
       .finally(() => setLoadingPast(false));
-  }, [activeTab]);
+  }, [activeTab, userId]);
 
   function addDeal(deal) {
     setConfirmed(null);
@@ -72,7 +80,7 @@ export default function BookingPage({ initialItems = [] }) {
   }
 
   const payload = useMemo(() => ({
-    user_id: '1',
+    user_id: userId,
     trip_id: null,
     booking_date: bookingDate,
     items: items.map(({ place_id, booking_type, quantity, unit_price }) => ({
@@ -81,7 +89,7 @@ export default function BookingPage({ initialItems = [] }) {
       quantity,
       unit_price,
     })),
-  }), [bookingDate, items]);
+  }), [bookingDate, items, userId]);
 
   return (
     <section className="min-h-screen bg-slate-950 text-slate-900">

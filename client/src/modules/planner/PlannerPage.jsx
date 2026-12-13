@@ -268,7 +268,7 @@ export default function PlannerPage() {
 
       {/* Create Form OR Active Trip Workspace */}
       {showCreateForm || !activeTrip ? (
-        <BudgetPlannerForm
+        <BudgetPlannerForm key={destinations[0]?.id}
           destinations={destinations}
           onCreateTrip={handleCreateTrip}
           isSubmitting={loading}
