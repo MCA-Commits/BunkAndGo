@@ -1,3 +1,4 @@
+import PlannerPage from './modules/planner/PlannerPage';
 import { useState } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import {
@@ -149,7 +150,7 @@ function AppRoutes() {
             />
           }
         />
-        <Route path="/planner" element={<TripRoomIntegrationView />} />
+        <Route path="/planner" element={<><PlannerPage /><TripRoomIntegrationView /></>} />
         <Route path="/booking" element={<BookingPage initialItems={bookingCart} />} />
         <Route path="/login" element={<AuthRoutePage initialMode="login" />} />
         <Route path="/signup" element={<AuthRoutePage initialMode="signup" />} />

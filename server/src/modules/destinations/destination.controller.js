@@ -35,7 +35,7 @@ function cityKey(value) {
   return String(value || '').trim().toLocaleLowerCase();
 }
 
-function getDestinations() {
+export function getDestinations() {
   const destinations = DESTINATIONS.map((destination) => ({ ...destination }));
   const knownNames = new Set(destinations.map((destination) => cityKey(destination.name)));
 
@@ -66,7 +66,7 @@ function getDestination(cityName) {
   return getDestinations().find((destination) => cityKey(destination.name) === key) || null;
 }
 
-function getPublicPlaces(destination) {
+export function getPublicPlaces(destination) {
   const storedPlaces = getPlaces();
   const fallbackPlaces = destination.places.map((fallbackPlace) => {
     const storedMatch = storedPlaces.find((storedPlace) =>

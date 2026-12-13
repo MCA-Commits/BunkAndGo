@@ -38,7 +38,7 @@ export default function BudgetPlannerForm({
     setForm((prev) => ({
       ...prev,
       [name]:
-        name === 'totalBudget' || name === 'days' || name === 'groupSize' || name === 'destinationId'
+        name === 'totalBudget' || name === 'days' || name === 'groupSize'
           ? Number(value)
           : value,
     }));
