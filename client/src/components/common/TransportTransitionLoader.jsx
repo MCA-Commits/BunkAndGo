@@ -64,7 +64,11 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
       <style>{`
         .coach-frame { position:relative; z-index:3; }
         .coach-body { animation:coach-suspension .48s ease-in-out infinite; }
+        .coach-beam { animation:coach-beam-pulse 1.1s ease-in-out infinite; }
+        .coach-marker { animation:coach-marker-blink .9s ease-in-out infinite; }
         @keyframes coach-suspension { 50% { transform:translateY(2px); } }
+        @keyframes coach-beam-pulse { 0%,100% { opacity:.88; } 50% { opacity:1; } }
+        @keyframes coach-marker-blink { 0%,100% { opacity:.7; } 50% { opacity:1; } }
         @media (max-height:560px) { .booking-gate { display:none; } }
         @media (prefers-reduced-motion:reduce) {
           .booking-route-enter *, .booking-route-exit * { animation:none !important; }
@@ -174,7 +178,7 @@ export default function TransportTransitionLoader({ mode = 'BUS' }) {
           className={mode === 'BUS' ? "coach-frame" : "booking-vehicle mx-auto"}
           style={mode === 'BUS' ? undefined : { perspective: '900px', transform: 'rotateX(4deg) rotateZ(-1deg)', filter: 'drop-shadow(0 24px 18px rgba(30,41,59,.28))' }}
         >
-          <svg viewBox="0 0 600 260" role="img" aria-label={mode === 'BUS' ? '3D college tourist bus' : '3D squad SUV'} className="h-auto w-full">
+          <svg viewBox="0 0 600 260" role="img" aria-label={mode === 'BUS' ? '3D college tourist bus' : '3D squad SUV'} className={`h-auto w-full ${mode === 'BUS' ? 'overflow-visible' : ''}`}>
             <defs>
               <linearGradient id="transitionCar" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="#FDBA74" />
