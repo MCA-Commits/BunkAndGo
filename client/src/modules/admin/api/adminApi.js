@@ -1,8 +1,12 @@
-import { authHttpClient } from '../../../components/common/authApi';
+import { authHttpClient, getStoredToken, isBackendUnavailable } from '../../../components/common/authApi';
 import { MOCK_PLACES } from '../../explorer/data/mockPlaces';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const MOCK_PLACES_STORAGE_KEY = 'bunkandgo_admin_mock_places';
+
+function shouldUseLocalPlaces() {
+  return USE_MOCK || getStoredToken().startsWith('mock-jwt.');
+}
 
 function normalizeAdminPlace(raw) {
   return {
@@ -52,7 +56,7 @@ function buildSummary(places) {
 }
 
 export async function fetchAdminPlaces({ city = 'ALL', category = 'ALL', search = '', availability = 'all' } = {}) {
-  if (USE_MOCK) {
+  function filterLocalPlaces() {
     const all = readMockPlaces();
     const filtered = all.filter((place) => {
       if (city !== 'ALL' && place.city.toLowerCase() !== city.toLowerCase()) return false;
@@ -74,22 +78,33 @@ export async function fetchAdminPlaces({ city = 'ALL', category = 'ALL', search 
     return { places: filtered, summary: buildSummary(all) };
   }
 
+  if (shouldUseLocalPlaces()) {
+    return filterLocalPlaces();
+  }
+
   const params = {};
   if (city && city !== 'ALL') params.city = city;
   if (category && category !== 'ALL') params.category = category;
   if (search.trim()) params.search = search.trim();
   if (availability && availability !== 'all') params.availability = availability;
 
-  const response = await authHttpClient.get('/api/admin/places', { params });
-  const places = (response.data?.places || []).map(normalizeAdminPlace);
-  return {
-    places,
-    summary: response.data?.summary || buildSummary(places),
-  };
+  try {
+    const response = await authHttpClient.get('/api/admin/places', { params });
+    const places = (response.data?.places || []).map(normalizeAdminPlace);
+    return {
+      places,
+      summary: response.data?.summary || buildSummary(places),
+    };
+  } catch (error) {
+    if (isBackendUnavailable(error)) {
+      return filterLocalPlaces();
+    }
+    throw error;
+  }
 }
 
 export async function createAdminPlace(payload) {
-  if (USE_MOCK) {
+  function createLocalPlace() {
     const all = readMockPlaces();
     const created = normalizeAdminPlace({
       ...payload,
@@ -100,12 +115,23 @@ export async function createAdminPlace(payload) {
     return created;
   }
 
-  const response = await authHttpClient.post('/api/admin/places', payload);
-  return normalizeAdminPlace(response.data.place);
+  if (shouldUseLocalPlaces()) {
+    return createLocalPlace();
+  }
+
+  try {
+    const response = await authHttpClient.post('/api/admin/places', payload);
+    return normalizeAdminPlace(response.data.place);
+  } catch (error) {
+    if (isBackendUnavailable(error)) {
+      return createLocalPlace();
+    }
+    throw error;
+  }
 }
 
 export async function updateAdminPlace(id, payload) {
-  if (USE_MOCK) {
+  function updateLocalPlace() {
     const all = readMockPlaces();
     let updatedPlace = null;
     const next = all.map((p) => {
@@ -118,18 +144,40 @@ export async function updateAdminPlace(id, payload) {
     return updatedPlace;
   }
 
-  const response = await authHttpClient.put(`/api/admin/places/${encodeURIComponent(id)}`, payload);
-  return normalizeAdminPlace(response.data.place);
+  if (shouldUseLocalPlaces()) {
+    return updateLocalPlace();
+  }
+
+  try {
+    const response = await authHttpClient.put(`/api/admin/places/${encodeURIComponent(id)}`, payload);
+    return normalizeAdminPlace(response.data.place);
+  } catch (error) {
+    if (isBackendUnavailable(error)) {
+      return updateLocalPlace();
+    }
+    throw error;
+  }
 }
 
 export async function deleteAdminPlace(id) {
-  if (USE_MOCK) {
+  function deleteLocalPlace() {
     const all = readMockPlaces();
     const next = all.filter((p) => p.id !== id);
     writeMockPlaces(next);
     return { id };
   }
 
-  const response = await authHttpClient.delete(`/api/admin/places/${encodeURIComponent(id)}`);
-  return response.data;
+  if (shouldUseLocalPlaces()) {
+    return deleteLocalPlace();
+  }
+
+  try {
+    const response = await authHttpClient.delete(`/api/admin/places/${encodeURIComponent(id)}`);
+    return response.data;
+  } catch (error) {
+    if (isBackendUnavailable(error)) {
+      return deleteLocalPlace();
+    }
+    throw error;
+  }
 }

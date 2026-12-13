@@ -30,3 +30,4 @@ Thumbs.db
 # Local SQLite / Prisma temporary database files
 *.db
 *.db-journal
+server/src/data/db.json
