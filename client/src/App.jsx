@@ -11,6 +11,7 @@ import {
 } from './components/common';
 import AdminDashboardPage from './modules/admin';
 import ExplorerPage from './modules/explorer';
+import BookingPage from './modules/booking';
 
 function AuthRoutePage({ initialMode }) {
   const [mode, setMode] = useState(initialMode);
@@ -41,26 +42,37 @@ function TripRoomIntegrationView() {
   const estimatedPerHead = tripPlaces.reduce((sum, item) => sum + Number(item.costPerPerson || 0), 0);
 
   return (
-    <section className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-      <header className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-flex rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
-            Trip Room Integration
-          </span>
-          <h1 className="mt-1.5 text-xl font-bold text-slate-900">Your Saved Trip Spots</h1>
-          <p className="text-xs text-slate-500">
-            Places added from Explorer appear here ready for group itinerary voting &amp; bill splitting.
-          </p>
-        </div>
-        <div className="rounded-xl bg-slate-50 px-4 py-2 text-right">
-          <span className="block text-[11px] font-semibold text-slate-500">Estimated Per-Head</span>
-          <span className="text-lg font-extrabold text-indigo-700">₹{estimatedPerHead}</span>
+    <section className="mx-auto max-w-5xl px-4 pb-12 sm:px-6 lg:px-8">
+      <header
+        className="relative mt-5 overflow-hidden rounded-[2rem] bg-cover bg-center shadow-2xl"
+        style={{
+          backgroundImage:
+            'linear-gradient(100deg, rgba(15,23,42,.96), rgba(49,46,129,.76), rgba(249,115,22,.18)), url("https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1600&q=80")',
+        }}
+      >
+        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.05)_1px,transparent_1px)] bg-[size:32px_32px]" />
+        <div className="relative flex flex-col gap-5 px-6 py-10 sm:px-10 sm:py-14 md:flex-row md:items-end md:justify-between">
+          <div>
+            <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-orange-200 backdrop-blur-md">
+              Trip Room Integration
+            </span>
+            <h1 className="mt-3 text-3xl font-black tracking-tight text-white sm:text-5xl">Your Saved Trip Spots</h1>
+            <p className="mt-3 max-w-xl text-sm text-slate-200 sm:text-base">
+              Map the squad route, vote on the best stops, and keep every shared expense in view.
+            </p>
+          </div>
+          <div className="min-w-44 rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-left backdrop-blur-md md:text-right">
+            <span className="block text-[11px] font-semibold text-indigo-100">Estimated Per-Head</span>
+            <span className="text-2xl font-extrabold text-white">₹{estimatedPerHead}</span>
+          </div>
         </div>
       </header>
 
+      <div className="mt-5 space-y-5">
+
       {!isAuthenticated && (
-        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 sm:flex-row sm:items-center">
-          <p className="text-xs font-medium text-indigo-900">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-md sm:flex-row sm:items-center">
+          <p className="text-xs font-medium text-indigo-100">
             Sign in with your college email to sync this Trip Room with your squad.
           </p>
           <button
@@ -72,17 +84,18 @@ function TripRoomIntegrationView() {
           </button>
         </div>
       )}
+      </div>
 
       {isAuthenticated && (
-        <p className="text-xs text-slate-500">
-          Planning as <span className="font-semibold text-slate-800">{user?.name}</span> ({user?.collegeName})
+        <p className="text-xs text-slate-300">
+          Planning as <span className="font-semibold text-white">{user?.name}</span> ({user?.collegeName})
         </p>
       )}
 
       {tripPlaces.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-          <p className="text-sm font-semibold text-slate-800">No places added to your trip yet</p>
-          <p className="mt-1 text-xs text-slate-500">
+        <div className="rounded-2xl border border-dashed border-slate-600/70 bg-slate-900/50 px-6 py-12 text-center backdrop-blur-md">
+          <p className="text-sm font-semibold text-white">No places added to your trip yet</p>
+          <p className="mt-1 text-xs text-slate-400">
             Browse destinations in Explorer and click &ldquo;Add to Trip&rdquo;.
           </p>
           <Link
@@ -97,7 +110,7 @@ function TripRoomIntegrationView() {
           {tripPlaces.map((place) => (
             <div
               key={place.id}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/95 p-4 shadow-xl backdrop-blur-md"
             >
               <div>
                 <p className="text-sm font-semibold text-slate-900">{place.name}</p>
@@ -121,104 +134,8 @@ function TripRoomIntegrationView() {
   );
 }
 
-function BookingCartIntegrationView() {
-  const { bookingCart, updateCartQuantity, clearBookingCart, pushToast } = useTripCart();
-  const { isAuthenticated, user, openAuthModal } = useAuth();
-  const totalAmount = bookingCart.reduce(
-    (sum, item) => sum + Number(item.costPerPerson || 0) * (item.quantity || 1),
-    0
-  );
-
-  function handleConfirmReservation() {
-    if (!isAuthenticated) {
-      openAuthModal('login');
-      return;
-    }
-    clearBookingCart();
-    pushToast(`Booking pass queued for ${user?.name} (${user?.collegeName})!`, 'success');
-  }
-
-  return (
-    <section className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6 lg:px-8">
-      <header className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-            Unified Booking Integration
-          </span>
-          <h1 className="mt-1.5 text-xl font-bold text-slate-900">Your Booking Cart</h1>
-          <p className="text-xs text-slate-500">
-            Stays, rentals, and passes added from Explorer ready for unified checkout.
-          </p>
-        </div>
-        <div className="rounded-xl bg-slate-50 px-4 py-2 text-right">
-          <span className="block text-[11px] font-semibold text-slate-500">Total Amount</span>
-          <span className="text-lg font-extrabold text-emerald-700">₹{totalAmount}</span>
-        </div>
-      </header>
-
-      {bookingCart.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-          <p className="text-sm font-semibold text-slate-800">Your booking cart is empty</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Click &ldquo;Book Now&rdquo; on any place in Explorer to add it here.
-          </p>
-          <Link
-            to="/"
-            className="mt-4 inline-flex rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-          >
-            Explore Places
-          </Link>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {bookingCart.map((item) => (
-            <div
-              key={item.id}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-            >
-              <div>
-                <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-                <p className="text-xs text-slate-500">
-                  {item.city} · ₹{item.costPerPerson}/person
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateCartQuantity(item.id, (item.quantity || 1) - 1)}
-                  className="h-7 w-7 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  −
-                </button>
-                <span className="w-6 text-center text-xs font-semibold">{item.quantity || 1}</span>
-                <button
-                  type="button"
-                  onClick={() => updateCartQuantity(item.id, (item.quantity || 1) + 1)}
-                  className="h-7 w-7 rounded-lg border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          ))}
-
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={handleConfirmReservation}
-              className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700"
-            >
-              {isAuthenticated ? 'Confirm Student Reservation' : 'Sign In to Checkout'}
-            </button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function AppRoutes() {
-  const { addToTrip, addToBookingCart } = useTripCart();
+  const { addToTrip, addToBookingCart, bookingCart } = useTripCart();
 
   return (
     <Routes>
@@ -233,7 +150,7 @@ function AppRoutes() {
           }
         />
         <Route path="/planner" element={<TripRoomIntegrationView />} />
-        <Route path="/booking" element={<BookingCartIntegrationView />} />
+        <Route path="/booking" element={<BookingPage initialItems={bookingCart} />} />
         <Route path="/login" element={<AuthRoutePage initialMode="login" />} />
         <Route path="/signup" element={<AuthRoutePage initialMode="signup" />} />
         <Route

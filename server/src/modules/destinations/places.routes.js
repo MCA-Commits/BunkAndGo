@@ -1,17 +1,15 @@
 import { Router } from 'express';
 import { authenticateJWT, requireAdmin } from '../auth/index.js';
+import { destinationRoutes } from './destination.routes.js';
 import {
   adminCreatePlace,
   adminDeletePlace,
   adminListPlaces,
   adminUpdatePlace,
-  listCityPlaces,
-  listDestinations,
 } from './places.controller.js';
 
 export const destinationsRouter = Router();
-destinationsRouter.get('/', listDestinations);
-destinationsRouter.get('/:city/places', listCityPlaces);
+destinationsRouter.use(destinationRoutes);
 
 export const adminPlacesRouter = Router();
 adminPlacesRouter.use(authenticateJWT, requireAdmin);

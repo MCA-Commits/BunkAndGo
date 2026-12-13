@@ -6,8 +6,8 @@ import { useTripCart } from './TripCartContext';
 function navLinkClass({ isActive }) {
   return `inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
     isActive
-      ? 'bg-indigo-50 text-indigo-700'
-      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+      ? 'bg-white/12 text-white shadow-sm ring-1 ring-white/10'
+      : 'text-slate-300 hover:bg-white/8 hover:text-white'
   }`;
 }
 
@@ -25,7 +25,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/75 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
           <Link to="/" className="flex items-center gap-2.5 focus:outline-none">
@@ -33,10 +33,10 @@ export default function Navbar() {
               BG
             </span>
             <div className="leading-tight">
-              <span className="block text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+              <span className="block text-sm font-bold tracking-tight text-white sm:text-base">
                 Bunk &amp; Go
               </span>
-              <span className="hidden text-[11px] font-medium text-slate-500 sm:block">
+              <span className="hidden text-[11px] font-medium text-slate-400 sm:block">
                 Plan Smart. Split Easy.
               </span>
             </div>
@@ -145,7 +145,7 @@ export default function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-white/10 bg-slate-950/95 px-4 py-3 backdrop-blur-xl md:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             <NavLink to="/" end className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
               Explore
