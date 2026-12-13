@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { useAuth } from '../../components/common/AuthContext';
+import { useTripCart } from '../../components/common/TripCartContext';
 import tripsApi from './tripsApi';
 import BudgetPlannerForm from './components/BudgetPlannerForm';
 import DayTimeline from './components/DayTimeline';
@@ -12,6 +14,8 @@ const TABS = [
 ];
 
 export default function PlannerPage() {
+  const { user, isAuthenticated, openAuthModal } = useAuth();
+  const { tripPlaces, removeFromTrip, pushToast } = useTripCart();
   const [destinations, setDestinations] = useState([]);
   const [trips, setTrips] = useState([]);
   const [activeTrip, setActiveTrip] = useState(null);
@@ -184,16 +188,34 @@ export default function PlannerPage() {
     }
   };
 
+  const handleAddSavedPlaceToTrip = async (place) => {
+    if (!activeTrip) {
+      pushToast('Create or open a trip first to add this spot to the timeline.', 'info');
+      return;
+    }
+    await handleAddItem({
+      placeId: place.id,
+      dayNumber: 1,
+      timeSlot: 'Afternoon',
+      title: place.name,
+      category: place.category || 'SPOT',
+      estimatedCost: Number(place.costPerPerson || 0),
+      notes: `Added from Explorer (${place.city})`,
+    });
+    pushToast(`Added ${place.name} to ${activeTrip.title}.`, 'success');
+  };
+
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       {/* Top Header & Join Room Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
-            CampusTrail Smart Planner
+            Bunk &amp; Go Smart Planner
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Auto-build Day 1/2/3 itineraries, vote with your squad, and split bills cleanly.
+            {isAuthenticated && user?.name ? ` · Signed in as ${user.name}` : ''}
           </p>
         </div>
 
@@ -229,6 +251,62 @@ export default function PlannerPage() {
           </button>
         </div>
       </div>
+
+      {!isAuthenticated && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3">
+          <p className="text-xs font-medium text-indigo-900">
+            Sign in with your college account to save trips under your profile.
+          </p>
+          <button
+            type="button"
+            onClick={() => openAuthModal('login')}
+            className="shrink-0 rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+          >
+            Student Sign In
+          </button>
+        </div>
+      )}
+
+      {tripPlaces.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wide text-indigo-700">
+              Saved from Explorer ({tripPlaces.length})
+            </span>
+            <span className="text-[11px] text-slate-500">
+              {activeTrip ? `Click "+ Add to Trip" to insert into ${activeTrip.title}` : 'Generate or pick a trip below to add these spots'}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {tripPlaces.map((place) => (
+              <div
+                key={place.id}
+                className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs"
+              >
+                <span className="font-semibold text-slate-800">{place.name}</span>
+                <span className="text-slate-500">({place.city} · ₹{place.costPerPerson || 0})</span>
+                {activeTrip && (
+                  <button
+                    type="button"
+                    onClick={() => handleAddSavedPlaceToTrip(place)}
+                    className="rounded-lg bg-indigo-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-indigo-700"
+                  >
+                    + Add to Trip
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => removeFromTrip(place.id)}
+                  aria-label={`Remove ${place.name}`}
+                  className="rounded px-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-sm flex items-center justify-between">

@@ -51,9 +51,21 @@ export async function createSmartTrip({
   const budget = Math.max(500, Number(totalBudget) || 3000);
   const split = calculateBudgetSplit(budget);
 
-  const city = getDestinations().find(d => d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === destinationId);
+  const allDestinations = getDestinations();
+  const normalizedTarget = String(destinationId || '').trim().toLowerCase();
+  const city =
+    allDestinations.find(
+      (d) => d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === normalizedTarget ||
+             d.name.toLowerCase() === normalizedTarget
+    ) ||
+    (Number.isInteger(Number(destinationId))
+      ? allDestinations[Number(destinationId) - 1]
+      : null);
+  const resolvedDestinationId = city
+    ? city.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    : destinationId;
   const destination = prisma === localTrips
-    ? city && { id: destinationId, name: city.name, state: city.state }
+    ? city && { id: resolvedDestinationId, name: city.name, state: city.state }
     : await prisma.destination.findUnique({ where: { id: Number(destinationId) || destinationId } });
 
   if (!destination) {

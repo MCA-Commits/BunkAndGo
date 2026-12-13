@@ -1,10 +1,12 @@
-import trips from './modules/trips/trips.routes.js';
-import bookings from './modules/bookings/booking.routes.js';
-import { optionalAuth } from './modules/auth/auth.middleware.js';
+import { createRequire } from 'node:module';
 import cors from 'cors';
 import express from 'express';
-import { authRouter } from './modules/auth/index.js';
-import { adminPlacesRouter, destinationsRouter } from './modules/destinations/index.js';
+import { authRouter, optionalAuth } from './modules/auth/index.js';
+import { adminPlacesRouter, destinationRoutes } from './modules/destinations/index.js';
+import tripsRouter from './modules/trips/trips.routes.js';
+
+const require = createRequire(import.meta.url);
+const bookingRouter = require('./modules/bookings/booking.routes.js');
 
 export function createApp() {
   const app = express();
@@ -21,11 +23,11 @@ export function createApp() {
     res.status(200).json({ status: 'ok', service: 'bunkandgo-api' });
   });
 
-  app.use('/api/trips', optionalAuth, trips);
-  app.use('/api/bookings', bookings);
   app.use('/api/auth', authRouter);
-  app.use('/api/destinations', destinationsRouter);
+  app.use('/api/destinations', destinationRoutes);
   app.use('/api/admin/places', adminPlacesRouter);
+  app.use('/api/trips', optionalAuth, tripsRouter);
+  app.use('/api/bookings', optionalAuth, bookingRouter);
 
   app.use((req, res) => {
     res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
